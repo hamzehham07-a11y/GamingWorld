@@ -17,31 +17,44 @@ document.addEventListener("DOMContentLoaded", function () {
 
     /* فتح وإغلاق القائمة */
     if (menuToggle && navLinks) {
-
+        menuToggle.setAttribute("role", "button");
+        menuToggle.setAttribute("tabindex", "0");
+        menuToggle.setAttribute("aria-label", "Toggle navigation");
+        menuToggle.setAttribute("aria-expanded", String(navLinks.classList.contains("active")));
+        const setMenuOpen = function (open) {
+            navLinks.classList.toggle("active", open);
+            menuToggle.setAttribute("aria-expanded", String(open));
+        };
         menuToggle.addEventListener("click", function (event) {
             event.stopPropagation();
-            navLinks.classList.toggle("active");
+            setMenuOpen(!navLinks.classList.contains("active"));
         });
-
-        navLinks.querySelectorAll("a").forEach(function (link) {
-
-            link.addEventListener("click", function () {
-                navLinks.classList.remove("active");
-            });
-
-        });
-
-        document.addEventListener("click", function (event) {
-
-            if (
-                !navLinks.contains(event.target) &&
-                !menuToggle.contains(event.target)
-            ) {
-                navLinks.classList.remove("active");
+        menuToggle.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                menuToggle.click();
+                if (navLinks.classList.contains("active")) {
+                    const firstLink = navLinks.querySelector("a");
+                    if (firstLink) firstLink.focus();
+                }
             }
-
         });
-
+        navLinks.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", function () {
+                setMenuOpen(false);
+            });
+        });
+        document.addEventListener("click", function (event) {
+            if (!navLinks.contains(event.target) && !menuToggle.contains(event.target)) {
+                setMenuOpen(false);
+            }
+        });
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && navLinks.classList.contains("active")) {
+                setMenuOpen(false);
+                menuToggle.focus();
+            }
+        });
     }
 
     /* تغيير شكل النافبار عند النزول */
